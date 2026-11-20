@@ -162,7 +162,7 @@ async function createRequestForAccountCreation(req, res){
 
 async function getPendingAccountRequests(req, res){
     try{
-        const requests = await accountService.getPendingAccountRequests();
+        const requests = await accountService.getPendingAccountRequests(req.query);
 
         return res.status(200).json({
             status: "success",

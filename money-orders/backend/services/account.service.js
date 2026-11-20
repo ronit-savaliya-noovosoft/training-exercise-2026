@@ -146,8 +146,8 @@ async function createRequestForAccountCreation(user){
     }
 }
 
-async function getPendingAccountRequests(){
-    return await accountRepository.getPendingAccountRequests();
+async function getPendingAccountRequests(query){
+    return await accountRepository.getPendingAccountRequests(query.limit);
 }
 
 async function cancelRequest(userId, requestId){

@@ -11,11 +11,13 @@ login.addEventListener('click', async function login(e) {
     const password = document.getElementById('password').value;
 
     if(email === "" || password === ""){
+        message.classList.add("alert", "alert-danger");
         message.innerText = "Email and password are required.";
         return;
     }
 
     if(!regex.test(email)){
+        message.classList.add("alert", "alert-danger");
         message.innerText = "Invalid Email Address.";
         return;
     }
@@ -42,10 +44,12 @@ login.addEventListener('click', async function login(e) {
             alert("Login successful!");
         }
         else {
+            message.classList.add("alert", "alert-danger");
             message.innerText = data.message;
             alert(data.message || "Login failed");
         }
     } catch (error) {
+        message.classList.add("alert", "alert-danger");
         message.innerText = error.message;
         console.error("Error:", error);
     }

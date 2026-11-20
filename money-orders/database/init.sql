@@ -116,10 +116,10 @@ ADD CONSTRAINT users_role_check CHECK (role IN ('customer', 'manager', 'admin'))
 
 
 -- Add active column
-ALTER TABLE ACCOUNTS
+ALTER TABLE USERS
 ADD is_active BOOLEAN DEFAULT true;
 
-UPDATE ACCOUNTS
+UPDATE USERS
 SET is_active = true
 WHERE is_active IS NULL;
 

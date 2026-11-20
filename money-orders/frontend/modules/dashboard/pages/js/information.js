@@ -25,7 +25,7 @@ export async function fetchMe(){
     user_email.innerText = result.user.email;
     user_role.innerText = result.user.role;
     if(user_account!==null){
-        user_account.innerText = result.user.account_number===undefined ? `Logged in as ${result.user.role}` :result.user.account_number;
+        user_account.innerText = result.user.account_number===undefined ? '' :result.user.account_number;
     }
     let parts = result.user.name.split(" ");
 

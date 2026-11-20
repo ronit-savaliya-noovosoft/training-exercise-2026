@@ -23,6 +23,7 @@ const GET_CUSTOMER_PROFILE = `
     ON a.cust_id = u.id
     WHERE u.id = $1
     AND a.id = $2
+    AND u.is_active = true
 `;
 
 const GET_USER_PROFILE = `
@@ -32,12 +33,14 @@ const GET_USER_PROFILE = `
         u.role
     FROM USERS u
     WHERE u.id = $1
+    AND u.is_active = true
 `;
 
 const CHECK_EMAIL = `
     SELECT 1 
     FROM users 
     WHERE email = $1
+    AND is_active = true
     LIMIT 1
 `;
 
@@ -57,13 +60,14 @@ const GET_VALID_RESET_TOKEN = `
     FROM password_reset_tokens
     WHERE token_hash = $1 
         AND expires_at > NOW()
-        AND used_at IS NULL 
+        AND used_at IS NULL
 `;
 
 const UPDATE_USER_PASSWORD = `
     UPDATE users
     SET password = $1
     WHERE id = $2
+      AND is_active = true
 `;
 
 const MARK_RESET_TOKEN_USED = `

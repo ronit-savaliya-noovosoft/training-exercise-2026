@@ -8,6 +8,7 @@ const transactionRoutes = require("./routes/transaction.routes");
 const authRoutes = require("./routes/auth.routes");
 const accountRoutes = require("./routes/account.routes");
 const jobRoutes = require("./routes/job.routes");
+const userRoutes = require("./routes/user.routes");
 
 const app = express();
 
@@ -46,6 +47,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/accounts", accountRoutes);
 app.use("/api/jobs", jobRoutes);
+app.use("/api/users", userRoutes);
 
 const PORT = process.env.PORT;
 

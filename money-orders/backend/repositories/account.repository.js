@@ -76,8 +76,11 @@ async function createRequestForAccountCreation(data){
     return result.rows[0];
 }
 
-async function getPendingAccountRequests(){
-    const result = await db.query(queries.GET_PENDING_ACCOUNT_REQUESTS);
+async function getPendingAccountRequests(limit){
+    const finalLimit = (!limit || limit === 'undefined' || limit === 'null')
+        ? null
+        : Number(limit);
+    const result = await db.query(queries.GET_PENDING_ACCOUNT_REQUESTS, [finalLimit]);
 
     return result.rows;
 }

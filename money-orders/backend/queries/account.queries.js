@@ -9,7 +9,7 @@ const GET_CUSTOMER_ACCOUNTS = `
              JOIN ACCOUNTS a
                   ON u.id = a.cust_id
     WHERE role='customer'
-    AND a.is_active = true
+    AND a.is_active = true AND u.is_active = true
     ORDER BY u.name
 `;
 
@@ -21,6 +21,7 @@ const GET_ACCOUNT_BALANCE = `
     ON u.id=a.cust_id
     WHERE cust_id=$1
     AND a.id=$2
+    AND u.is_active = true
 `;
 
 const GET_ACCOUNT_DETAILS = `
@@ -29,6 +30,7 @@ const GET_ACCOUNT_DETAILS = `
     JOIN users u 
     ON u.id=a.cust_id
     WHERE a.id=ANY($1)
+      AND u.is_active = true
 `;
 
 // For Manager to see the balance and also for ensure sufficient balance
@@ -45,6 +47,7 @@ const GET_ACCOUNTS_OF_CUSTOMER = `
     ON u.id=a.cust_id
     WHERE u.id = $1
     AND a.is_active = true
+    AND u.is_active = true
 `;
 
 const GET_ACCOUNT_OF_CUSTOMER = `
@@ -83,6 +86,7 @@ const GET_ALL_ACCOUNTS = `
               OR u.name ILIKE '%' || $3 || '%'
               OR u.email ILIKE '%' || $3 || '%'
               )
+    AND u.is_active = true
     ORDER BY a.created_at DESC
         LIMIT $1
     OFFSET $2
@@ -95,9 +99,10 @@ const INSERT_REQUEST_FOR_ACCOUNT_CREATION = `
 `;
 
 const GET_PENDING_ACCOUNT_REQUESTS = `
-    SELECT id, data
+    SELECT id, data, COUNT(*) OVER() AS total
     FROM REQUESTS
     WHERE status = 'pending'
+    LIMIT COALESCE($1, 9223372036854775807)
 `;
 
 const UPDATE_REQUEST_STATUS_APPROVED = `

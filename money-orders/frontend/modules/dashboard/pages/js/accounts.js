@@ -1,4 +1,8 @@
 import {getAccountBalance, getAccounts, getBalanceOfSelectedCustomer} from "../../services/accountService.js";
+import {
+    getPendingAccountRequests
+} from "../../../account/services/accountService.js";
+import {handleRequestAction} from "../../../../utils/utils.js";
 
 let accounts;
 
@@ -60,6 +64,69 @@ export async function updateTransferToDropdown(user_data){
     }
 }
 
+// Pending Requests for manager
+const pendingRequests = document.getElementById("pending_requests");
+export async function showPendingRequest(){
+    try{
+        pendingRequests.innerHTML = `
+            <tr>
+                <td colspan="3" class="text-center">Loading Requests...</td>
+            </tr>
+        `;
+
+        const result = await getPendingAccountRequests(2);
+
+        if(result.status !== "success"){
+            throw new Error(result.message || "Unable to fetch requests");
+        }
+
+        if(result.requests.length === 0){
+            pendingRequests.innerHTML = `
+                <tr>
+                    <div class="alert alert-success mt-4">No pending requests found.</div>
+                </tr>
+            `;
+            return;
+        }
+
+        pendingRequests.innerHTML = `
+            <span class="badge bg-secondary">Pending Requests: ${result.requests[0].total}</span>
+            <div class="table-responsive-sm">
+                 <table class="table">
+                    <tbody id="requestTable">
+                        
+                    </tbody>
+                </table>
+            </div>
+            <a class="btn btn-sm btn-outline-primary" href="../../../account/pages/html/handleAccounts.html">See more</a>
+        `;
+
+        const table = document.getElementById("requestTable");
+        table.innerHTML = result.requests.map(request => `
+                    <tr>
+                        <td>${request.data.name}</td>
+                        <td class="text-center">
+                             <button class="btn btn-sm btn-success" data-action="approve" data-user-id="${Number(request.data.userId)}" data-request-id="${Number(request.id)}">Approve</button>
+                             <button class="btn btn-sm btn-outline-danger" data-action="cancel" data-user-id="${Number(request.data.userId)}" data-request-id="${Number(request.id)}">Cancel</button>
+                        </td>
+                    </tr>
+                `).join('');
+    }
+    catch (e) {
+        pendingRequests.innerHTML = `
+            <tr>
+                <td colspan="2" class="text-center text-danger">${e.message}</td>
+            </tr>
+        `;
+    }
+}
+
+pendingRequests.addEventListener("click", async (e) => {
+    const button = e.target.closest("[data-action]");
+    if (button) handleRequestAction(button, showPendingRequest);
+});
+
+// Role wise Header and Account balance of all customers for manager
 export async function showFilterMessage(user_data) {
     const header_option = document.getElementById("account-section");
     const handle_accounts = document.getElementById("handle-accounts");

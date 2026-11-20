@@ -43,8 +43,8 @@ export async function deactivateAccount(accountId){
         { accountId });
 }
 
-export async function getPendingAccountRequests(){
-    return await apiRequest(`${GET_PENDING_REQUESTS}`, "GET");
+export async function getPendingAccountRequests(limit){
+    return await apiRequest(`${GET_PENDING_REQUESTS}?limit=${limit}`, "GET");
 }
 
 export async function cancelAccountRequest(userId, requestId){

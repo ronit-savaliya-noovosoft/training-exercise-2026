@@ -221,9 +221,18 @@ export async function fetchTransactionHistory(page = 1) {
 export async function showFilterButton(user_data) {
     const filterForm = document.querySelector('.transaction-email-section');
     const balance_container = document.getElementById('balance-container');
+    const account_number = document.getElementById('account_number_label');
+    const account_balance = document.getElementById('account_balance_label');
+    const request_label = document.getElementById('request_label');
+
     if (user_data.role === 'manager') {
         filterForm.classList.add('hidden');
-        balance_container.innerHTML = '<div class="fs-lg text-secondary">0.00</div>';
+        balance_container.innerHTML = '';
+        account_balance.innerHTML = '';
+        account_number.innerHTML = '';
+        request_label.innerHTML = `
+            <h4>Pending Account Requests</h4>
+        `;
     }
 }
 

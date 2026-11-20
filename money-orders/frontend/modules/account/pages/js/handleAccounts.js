@@ -1,12 +1,11 @@
 import {renderPagination, updatePaginationInfo} from "../../../../utils/pagination.js";
 import {
-    cancelAccountRequest,
-    createAccount,
     deactivateAccount as deactivateAccountAPI,
     getAllAccounts,
     getPendingAccountRequests
 } from "../../services/accountService.js";
 import {debounce} from "../../../../utils/utils.js";
+import {handleRequestAction} from "../../../../utils/utils.js";
 
 const accounts = document.getElementById('accounts');
 const pagination = document.getElementById('pagination');
@@ -155,7 +154,6 @@ async function loadPendingRequests(){
             return;
         }
 
-        console.log(result.requests);
         pendingRequestsTable.innerHTML = result.requests.map(request => `
                     <tr>
                         <td>${request.data.name}</td>
@@ -180,32 +178,7 @@ pendingRequestsModal.addEventListener("show.bs.modal", ()=>{
     loadPendingRequests();
 });
 
-pendingRequestsTable.addEventListener("click", async (e) => {
-   const button = e.target.closest("[data-action]");
-
-   if(!button){
-       return;
-   }
-
-    const action = button.dataset.action;
-    const requestId = button.dataset.requestId;
-    const userId = button.dataset.userId;
-
-    try{
-       button.disabled = true;
-
-       if(action === "approve"){
-           await createAccount(userId, requestId);
-       }
-       else if(action === "cancel"){
-           await cancelAccountRequest(userId, requestId);
-       }
-
-       await loadPendingRequests();
-   }
-   catch (e){
-       pendingRequestsMessage.classList.add("text-danger");
-       pendingRequestsMessage.textContent = e.message;
-       button.disabled = false;
-   }
+pendingRequestsTable.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-action]");
+    if (button) handleRequestAction(button, loadPendingRequests);
 });

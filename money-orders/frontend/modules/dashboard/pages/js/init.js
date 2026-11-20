@@ -1,5 +1,5 @@
 import {fetchMe} from "./information.js";
-import {fetchAndDisplayAccounts, showFilterMessage, updateTransferToDropdown} from "./accounts.js";
+import {fetchAndDisplayAccounts, showFilterMessage, showPendingRequest, updateTransferToDropdown} from "./accounts.js";
 import {currentPage, fetchTransactionHistory, showFilterButton} from "./transactions.js";
 
 window.addEventListener('DOMContentLoaded', async (e) => {
@@ -7,6 +7,9 @@ window.addEventListener('DOMContentLoaded', async (e) => {
     await fetchAndDisplayAccounts(user_data);
     await updateTransferToDropdown(user_data);
     await showFilterButton(user_data);
+    if(user_data.role === 'manager'){
+        await showPendingRequest();
+    }
     await showFilterMessage(user_data);
     await fetchTransactionHistory(1);
 });

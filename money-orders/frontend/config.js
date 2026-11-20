@@ -4,3 +4,4 @@ export const AUTH = "/auth";
 export const TRANSACTION = "/transactions";
 export const ACCOUNT = "/accounts";
 export const JOB = "/jobs";
+export const USER = "/users";

@@ -38,7 +38,7 @@ const GET_ACCOUNTS_FOR_UPDATE = `
     FROM accounts a
     JOIN users u
     ON u.id=a.cust_id
-    WHERE a.id=ANY($1) AND a.is_active = true
+    WHERE a.id=ANY($1) AND a.is_active = true AND u.is_active = true
     FOR UPDATE
 `;
 

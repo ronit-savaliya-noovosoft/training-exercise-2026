@@ -19,6 +19,10 @@ async function login(email, password){
         return null;
     }
 
+    if(!user.is_active){
+        throw new Error("User is deactivated");
+    }
+
     const token = jwt.sign({
            id: user.id,
            name: user.name,

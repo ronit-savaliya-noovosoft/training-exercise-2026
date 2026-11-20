@@ -1,5 +1,6 @@
 // Transactions Helper Function
 import {getBalanceOfSelectedCustomer} from "../modules/dashboard/services/accountService.js";
+import {cancelAccountRequest, createAccount} from "../modules/account/services/accountService.js";
 
 async function verifyAmount(amount, element, accountId, type='withdraw'){
     if(amount===""){
@@ -68,4 +69,23 @@ function debounce(func, delay = 400) {
     };
 }
 
-export { verifyAmount, titleCase, flattenObject, debounce };
+async function handleRequestAction(button, callback) {
+    const { action, requestId, userId } = button.dataset;
+
+    try {
+        button.disabled = true;
+
+        if (action === "approve") {
+            await createAccount(userId, requestId);
+        } else if (action === "cancel") {
+            await cancelAccountRequest(userId, requestId);
+        }
+
+        await callback();
+    } catch (err) {
+        console.log(err.message);
+        button.disabled = false;
+    }
+}
+
+export { verifyAmount, titleCase, flattenObject, debounce, handleRequestAction };
