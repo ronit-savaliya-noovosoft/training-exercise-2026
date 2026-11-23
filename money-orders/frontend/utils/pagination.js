@@ -1,18 +1,38 @@
 // Pagination Helper Functions
-function renderPagination({container, currentPage, totalPage, onPageChange}){
-    container.innerHTML= "";
+function renderPagination({ container, currentPage, totalPage, onPageChange }) {
+    container.innerHTML = "";
 
-    if(totalPage<=1){
+    if (totalPage <= 1) {
         return;
     }
 
-    addPageButton(container, "Previous", currentPage-1, currentPage===1, false, onPageChange);
+    addPageButton(container, "Previous", currentPage - 1, currentPage === 1, false, onPageChange);
 
-    for(let page =1; page<=totalPage; page++){
-        addPageButton(container, page, page, false, page === currentPage, onPageChange);
+    const pages = [];
+    const delta = 1;
+
+    for (let i = 1; i <= totalPage; i++) {
+        if (
+            i === 1 ||
+            i === totalPage ||
+            (i >= currentPage - delta && i <= currentPage + delta)
+        ) {
+            pages.push(i);
+        }
+        else if (pages[pages.length - 1] !== "...") {
+            pages.push("...");
+        }
     }
 
-    addPageButton(container, "Next", currentPage+1, currentPage===totalPage, false, onPageChange);
+    pages.forEach(page => {
+        if (page === "...") {
+            addPageButton(container, "...", null, true, false, onPageChange);
+        } else {
+            addPageButton(container, page, page, false, page === currentPage, onPageChange);
+        }
+    });
+
+    addPageButton(container, "Next", currentPage + 1, currentPage === totalPage, false, onPageChange);
 }
 
 function addPageButton(container, label, page, disabled = false, active = false, onPageChange){
