@@ -22,6 +22,7 @@ async function createTransactions(client, transaction){
 }
 
 function getVisibilityFilter(user){
+    console.log(user);
     if(user.role === 'manager'){
         return { sql: "t.created_by = $1", params: [user.id]};
     }

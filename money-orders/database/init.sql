@@ -55,6 +55,8 @@ CREATE TABLE PASSWORD_RESET_TOKENS(
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+
+-- Test queries to confirm
 INSERT INTO accounts (account_number, cust_id, balance)
 VALUES ('4321 8765 0987 6545', 3, 5000);
 
@@ -92,16 +94,40 @@ FROM accounts a
               ON u.id=a.cust_id
 WHERE cust_id=2;
 
-SELECT * FROM TRANSACTIONS
-WHERE id>=140
-ORDER BY id;
-SELECT * FROM ACCOUNTS;
-SELECT * FROM USERS;
-SELECT * FROM JOBS
-ORDER BY id;
-SELECT * FROM REQUESTS;
-SELECT * FROM PASSWORD_RESET_TOKENS;
 
+-- Delete queries which use frequently
+DELETE FROM TRANSACTIONS
+WHERE id>2702;
+
+DELETE FROM JOBS
+WHERE id>2565;
+
+DELETE FROM ACCOUNTS
+WHERE id>9000;
+
+
+-- Select queries for check table data anytime
+SELECT * FROM TRANSACTIONS
+ORDER BY id;
+
+SELECT * FROM ACCOUNTS
+ORDER BY id;
+
+SELECT * FROM USERS
+ORDER BY id;
+
+SELECT count(*) FROM JOBS
+WHERE status='in_process'
+ORDER BY id;
+
+SELECT * FROM REQUESTS
+ORDER BY id;
+
+SELECT * FROM PASSWORD_RESET_TOKENS
+ORDER BY id;
+
+
+-- Active console to confirm queries anytime
 SELECT MAX(account_number)
 FROM ACCOUNTS;
 
@@ -114,16 +140,6 @@ WHERE transactions.status = 'pending';
 ALTER TABLE USERS
 ADD CONSTRAINT users_role_check CHECK (role IN ('customer', 'manager', 'admin'));
 
-
--- Add active column
-ALTER TABLE USERS
-ADD is_active BOOLEAN DEFAULT true;
-
-UPDATE USERS
-SET is_active = true
-WHERE is_active IS NULL;
-
-
 SELECT CURRENT_TIMESTAMP;
 
 SELECT current_database() AS database;
@@ -132,3 +148,12 @@ UPDATE ACCOUNTS
 SET is_active = NOT is_active
 WHERE id = 2
   AND cust_id = 3;
+
+
+-- Add active column
+ALTER TABLE USERS
+ADD is_active BOOLEAN DEFAULT true;
+
+UPDATE USERS
+SET is_active = true
+WHERE is_active IS NULL;
