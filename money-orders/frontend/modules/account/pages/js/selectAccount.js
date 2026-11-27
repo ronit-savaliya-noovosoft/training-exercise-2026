@@ -43,6 +43,7 @@ export async function loadAccounts(){
     catch (e) {
         console.error(e);
         message.textContent = "Something went wrong!";
+        message.classList.add("alert", "alert-danger");
     }
 }
 
@@ -58,6 +59,7 @@ async function selectAccount(accountId){
     }
     catch (e) {
         message.textContent = e.message;
+        message.classList.add("alert", "alert-danger");
     }
 }
 
@@ -89,7 +91,7 @@ createAccountButton.addEventListener("click", async (e) => {
     }
     catch (e){
         console.log(e.message);
-        message.classList.add('text-danger');
+        message.classList.add("alert", "alert-danger");
         message.textContent = e.message;
     }
 });
@@ -132,7 +134,7 @@ confirmDeactivate.addEventListener("click", async () => {
    }
    catch (e){
        deactivateAccountMessage.textContent = e.message;
-       deactivateAccountMessage.classList.add("text-danger");
+       deactivateAccountMessage.classList.add("alert", "alert-danger");
    }
    finally {
        confirmDeactivate.disabled = false;
@@ -192,7 +194,7 @@ async function loadRequests(){
     catch (e) {
         requestsListTable.innerHTML = `
             <tr>
-                <td colspan="3" class="text-center text-danger">${e.message}</td>
+                <td colspan="3" class="text-center alert alert-danger">${e.message}</td>
             </tr>
         `;
     }

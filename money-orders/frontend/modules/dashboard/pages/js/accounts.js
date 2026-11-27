@@ -105,7 +105,7 @@ export async function showPendingRequest(){
         table.innerHTML = result.requests.map(request => `
                     <tr>
                         <td>${request.data.name}</td>
-                        <td class="text-center">
+                        <td class="text-end">
                              <button class="btn btn-sm btn-success" data-action="approve" data-user-id="${Number(request.data.userId)}" data-request-id="${Number(request.id)}">Approve</button>
                              <button class="btn btn-sm btn-outline-danger" data-action="cancel" data-user-id="${Number(request.data.userId)}" data-request-id="${Number(request.id)}">Cancel</button>
                         </td>

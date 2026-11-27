@@ -58,14 +58,14 @@ function addPageButton(container, label, page, disabled = false, active = false,
 
 function updatePaginationInfo({element, currentPage, limit, total, currentCount}){
     if(total<=0){
-        element.textContent = "Showing 0 transactions";
+        element.textContent = "Showing 0 items";
         return;
     }
 
     const start = (currentPage-1)*limit+1;
     const end = start + currentCount-1;
 
-    element.textContent = `Showing ${start}-${end} of ${total} transactions`;
+    element.textContent = `Showing ${start}-${end} of ${total} items`;
 }
 
 export { renderPagination, addPageButton, updatePaginationInfo };

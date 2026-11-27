@@ -76,7 +76,7 @@ async function fetchJobHistory(page = 1) {
         });
     } catch (error) {
         message.innerText = error.message;
-        message.classList.add('text-danger');
+        message.classList.add('alert', 'alert-danger');
         console.log(error);
     }
 }

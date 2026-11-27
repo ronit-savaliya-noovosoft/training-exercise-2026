@@ -1,91 +1,95 @@
 const transactionRepository = require("../repositories/transaction.repository");
 const { JOB_TYPE } = require("../constants/jobs.constants");
 const transporter = require("../../config/email");
-const accountRepository = require("../../repositories/account.repository");
+const boss = require('../../config/pgboss');
 
-async function handleTransaction(job){
+async function handleTransaction(job) {
     const transactionId = job.data.transactionId;
 
-    if(!transactionId){
+    if (!transactionId) {
         throw new Error("transaction ID is missing from job data");
     }
+    const emailsToQueue = [];
 
     await transactionRepository.withTransaction(async (client) => {
-       const transaction = await transactionRepository.getTransactionForUpdate(client, transactionId);
+        const transaction = await transactionRepository.getTransactionForUpdate(client, transactionId);
 
-       if(!transaction){
-           throw new Error("Transaction not found");
-       }
+        if (!transaction) {
+            throw new Error("Transaction not found");
+        }
 
-       if(transaction.type !== job.type){
-           throw new Error("Job type does not match transaction type");
-       }
+        if (transaction.type !== job.type) {
+            throw new Error("Job type does not match transaction type");
+        }
 
-       const {
-           id,
-           type,
-           from_account_id: fromAccountId,
-           to_account_id: toAccountId,
-           amount
-       } = transaction;
+        const {
+            id,
+            type,
+            from_account_id: fromAccountId,
+            to_account_id: toAccountId,
+            amount
+        } = transaction;
 
-       const accountIds = [
-           fromAccountId, toAccountId
-       ].filter(id => id!==null);
+        const accountIds = [
+            fromAccountId, toAccountId
+        ].filter(id => id !== null);
 
-       const accounts = await transactionRepository.getAccountsForUpdate(client, accountIds);
+        const accounts = await transactionRepository.getAccountsForUpdate(client, accountIds);
 
-       if(accounts.length !== new Set(accountIds).size){
-           await transactionRepository.markFailed(client, id);
-           return;
-       }
+        if (accounts.length !== new Set(accountIds).size) {
+            await transactionRepository.markFailed(client, id);
+            return;
+        }
 
-       if(type === JOB_TYPE.DEPOSIT){
-           await transactionRepository.depositAmount(client, amount, toAccountId);
-           await mailForTransaction(type, amount, accounts[0]);
-       }
+        if (type === JOB_TYPE.DEPOSIT) {
+            await transactionRepository.depositAmount(client, amount, toAccountId);
+            emailsToQueue.push({ type, amount, account: accounts[0] });
+        }
 
-       else if(type === JOB_TYPE.WITHDRAWAL){
-           const account = accounts.find(account => account.id === fromAccountId);
+        else if (type === JOB_TYPE.WITHDRAWAL) {
+            const account = accounts.find(account => account.id === fromAccountId);
+            const success = await processWithdrawal(client, amount, account, emailsToQueue);
 
-           const success = await processWithdrawal(client, amount, account);
+            if (!success) {
+                await transactionRepository.markFailed(client, id);
+                return;
+            }
+        }
 
-           if(!success){
-               await transactionRepository.markFailed(client, id);
-               return;
-           }
-       }
+        else if (type === JOB_TYPE.TRANSFER) {
+            const fromAccount = accounts.find(account => account.id === fromAccountId);
+            const toAccount = accounts.find(account => account.id === toAccountId);
 
-       else if(type === JOB_TYPE.TRANSFER){
-           const fromAccount = accounts.find(account => account.id === fromAccountId);
-           const toAccount = accounts.find(account => account.id === toAccountId);
+            const success = await processWithdrawal(client, amount, fromAccount, emailsToQueue);
 
-           const success = await processWithdrawal(client, amount, fromAccount);
+            if (!success) {
+                await transactionRepository.markFailed(client, id);
+                return;
+            }
 
-           if(!success){
-               await transactionRepository.markFailed(client, id);
-               return;
-           }
+            await transactionRepository.depositAmount(client, amount, toAccountId);
+            emailsToQueue.push({ type: "deposit", amount, account: toAccount });
+        }
 
-           await transactionRepository.depositAmount(client, amount, toAccountId);
-           await mailForTransaction("deposit", amount, toAccount);
-       }
+        else {
+            throw new Error(`Unsupported transaction type: ${type}`);
+        }
 
-       else{
-           throw new Error(`Unsupported transaction type: ${type}`);
-       }
-
-       await transactionRepository.markCompleted(client, id);
+        await transactionRepository.markCompleted(client, id);
     });
+
+    for (const emailData of emailsToQueue) {
+        await boss.send("email-queue", emailData);
+    }
 }
 
-async function processWithdrawal(client, amount, account){
-    if(Number(account.balance) < Number(amount)){
+async function processWithdrawal(client, amount, account, emailsToQueue) {
+    if (Number(account.balance) < Number(amount)) {
         return false;
     }
 
     const transaction = await transactionRepository.withdrawAmount(client, amount, account.id);
-    await mailForTransaction("withdrawal", -amount, account);
+    emailsToQueue.push({ type: "withdrawal", amount: -amount, account });
 
     return transaction;
 }
@@ -114,4 +118,4 @@ async function mailForTransaction(type, amount, account){
     });
 }
 
-module.exports = { handleTransaction };
+module.exports = { handleTransaction, mailForTransaction };

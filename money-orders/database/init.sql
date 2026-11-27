@@ -137,6 +137,9 @@ WHERE account_number = 'NaN';
 DELETE FROM TRANSACTIONS
 WHERE transactions.status = 'pending';
 
+SELECT * FROM JOBS
+WHERE attempts>=2;
+
 ALTER TABLE USERS
 ADD CONSTRAINT users_role_check CHECK (role IN ('customer', 'manager', 'admin'));
 

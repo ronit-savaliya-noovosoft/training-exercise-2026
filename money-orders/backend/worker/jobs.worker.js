@@ -1,5 +1,6 @@
 const jobsRepository = require("./repositories/jobs.repository");
 const jobsService = require("./services/jobs.service");
+const mailWorker = require("./mail.worker");
 
 const BATCH_SIZE = 10;
 const POLL_INTERVAL = 5000;
@@ -23,4 +24,5 @@ async function startWorker(){
     }
 }
 
+mailWorker.startEmailWorker().catch(console.error);
 setInterval(startWorker, POLL_INTERVAL);
