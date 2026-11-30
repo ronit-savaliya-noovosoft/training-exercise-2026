@@ -42,68 +42,13 @@ services:
       - "8025:8025"
 
 
-  worker-dev-1:
-    container_name: job_server_1
+  worker-dev:
     build:
       context: ./backend
       dockerfile: Dockerfile
     working_dir: /app
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-    environment:
-      - NODE_ENV=development
-    command: npm run worker:dev
-
-
-  worker-dev-2:
-    container_name: job_server_2
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    working_dir: /app
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-    environment:
-      - NODE_ENV=development
-    command: npm run worker:dev
-
-
-  worker-dev-3:
-    container_name: job_server_3
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    working_dir: /app
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-    environment:
-      - NODE_ENV=development
-    command: npm run worker:dev
-
-
-  worker-dev-4:
-    container_name: job_server_4
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    working_dir: /app
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-    environment:
-      - NODE_ENV=development
-    command: npm run worker:dev
-
-
-  worker-dev-5:
-    container_name: job_server_5
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    working_dir: /app
+    deploy:
+      replicas: 5
     volumes:
       - ./backend:/app
       - /app/node_modules
