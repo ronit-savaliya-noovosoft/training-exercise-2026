@@ -43,7 +43,7 @@ function addPageButton(container, label, page, disabled = false, active = false,
     const button = document.createElement("button");
 
     button.type = "button";
-    button.className = "page-link";
+    button.classList.add("btn", "page-link");
     button.innerHTML = label;
 
     button.disabled = disabled;

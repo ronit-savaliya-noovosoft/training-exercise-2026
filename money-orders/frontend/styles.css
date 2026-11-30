@@ -76,6 +76,20 @@ nav{
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
+.card,
+.modal-content{
+    border-radius: 15px;
+}
+
+.btn,
+.alert,
+.form-control,
+.form-select,
+.input-group-text,
+.pagination{
+    border-radius: 10px !important;
+}
+
 @media (min-width: 768px) {
     header{
         flex-direction: row;

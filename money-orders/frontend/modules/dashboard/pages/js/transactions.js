@@ -231,7 +231,7 @@ export async function showFilterButton(user_data) {
         account_balance.innerHTML = '';
         account_number.innerHTML = '';
         request_label.innerHTML = `
-            <h4>Pending Account Requests</h4>
+            <h4 class="pt-2">Pending Account Requests</h4>
         `;
     }
 }
