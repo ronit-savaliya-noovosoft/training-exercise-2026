@@ -1,0 +1,28 @@
+services:
+  postgres-db:
+    image: postgres:latest
+    container_name: postgres-government-portal
+    environment:
+      POSTGRES_PASSWORD: government123
+      POSTGRES_DB: government
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+
+  worker-dev:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    command: npm run worker:dev
+
+
+volumes:
+  pgdata:

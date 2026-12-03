@@ -1,0 +1,152 @@
+CREATE TABLE CITIZENS
+(
+    id            SERIAL PRIMARY KEY,
+    name          VARCHAR(255)        NOT NULL,
+    email         VARCHAR(255) UNIQUE NOT NULL,
+    password      VARCHAR(255)        NOT NULL,
+    role          VARCHAR(255)        NOT NULL CHECK ( role IN ('user', 'government') )
+);
+
+
+CREATE TABLE DOCUMENTS
+(
+    id              SERIAL PRIMARY KEY,
+    citizen_id      INT REFERENCES citizens (id),
+    document_type   VARCHAR(20) CHECK ( document_type IN ('aadhaar', 'pan', 'license', 'tax', 'passport') ),
+    document_number VARCHAR(20) UNIQUE ,
+    document_data   JSONB       NOT NULL DEFAULT '{}'::jsonb,
+    status          VARCHAR(20) NOT NULL DEFAULT 'active' CHECK ( status IN ('active', 'suspended', 'expired') ),
+    issued_date     DATE,
+    expiry_date     DATE
+);
+
+CREATE TABLE JOB_TYPES
+(
+    id          SERIAL PRIMARY KEY,
+    name        VARCHAR(255) NOT NULL,
+    priority    INT          NOT NULL CHECK ( priority BETWEEN 1 AND 10 ),
+    description TEXT,
+    is_active   BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE JOBS
+(
+    id           SERIAL PRIMARY KEY,
+    citizen_id   INT REFERENCES CITIZENS (id),
+    document_id  INT REFERENCES DOCUMENTS (id),
+    job_type_id  INT REFERENCES JOB_TYPES (id),
+    job_data     JSONB        NOT NULL DEFAULT '{}'::jsonb,
+    status       VARCHAR(255) NOT NULL DEFAULT 'pending' CHECK ( status IN ('pending', 'in_process', 'failed', 'completed') ),
+    attempts     INTEGER      NOT NULL DEFAULT 0,
+    max_attempts INTEGER      NOT NULL DEFAULT 3,
+    last_error   VARCHAR(255),
+    created_at   TIMESTAMP             DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP             DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Seed data
+INSERT INTO CITIZENS
+(name, email, password, role)
+VALUES
+('Harsh Vagadiya', 'harsh.vagadiya@gmail.com', 'harsh@123', 'user'),
+('Yash Gamdha', 'yash.gamdha@gmail.com', 'yash@123','user'),
+('Rixit Dobariya', 'rixit.dobariya@gmail.com', 'rixit@123','user'),
+('Smit Udani', 'smit.udani@gmail.com', 'smit@123','user');
+
+INSERT INTO JOB_TYPES
+(name, priority, description)
+VALUES
+    ('aadhaar_name_change', 1, 'Update the cardholder''s full name on the Aadhaar record.'),
+    ('aadhaar_address_change', 2, 'Update the residential address on the Aadhaar record.'),
+    ('pan_details_change', 3, 'Update personal details on the PAN record.');
+
+INSERT INTO DOCUMENTS
+(citizen_id, document_type, document_number, document_data, issued_date, expiry_date)
+VALUES
+(1, 'aadhaar', '4321 5678 0987 4567', '{
+    "fullName": "Harsh Vagadiya",
+    "dob": "01/01/2004",
+    "address": "4-University road, Rajkot"
+}'::jsonb, NOW()::DATE, NULL),
+
+(2, 'aadhaar', '5983 5678 0987 4567', '{
+  "fullName": "Yash Gamdha",
+  "dob": "06/07/2004",
+  "address": "2-Ring road, Rajkot"
+}'::jsonb, NOW()::DATE, NULL),
+
+(3, 'aadhaar', '9087 5678 0987 4567', '{
+    "fullName": "Rixit Dobariya",
+    "dob": "11/03/2004",
+    "address": "Race course road, Rajkot"
+}'::jsonb, NOW()::DATE, NULL),
+
+(4, 'aadhaar', '6834 5678 0987 4567', '{
+    "fullName": "Smit Udani",
+    "dob": "19/08/2004",
+    "address": "Harighawa road, Rajkot"
+}'::jsonb, NOW()::DATE, NULL);
+
+
+INSERT INTO JOBS
+(citizen_id, document_id, job_type_id, job_data)
+VALUES
+(1, 1, 2, '{
+    "address": "Indira circle, Rajkot"
+}'::jsonb),
+
+(2, 2, 1, '{
+    "fullName": "Yash Gandhha"
+}'::jsonb),
+
+(3, 3, 2, '{
+  "address": "Jamnagar road, Rajkot"
+}'::jsonb),
+
+(4, 4, 1, '{
+  "fullName": "Smeet Udani"
+}'::jsonb);
+
+
+-- Retrieve table data
+SELECT * FROM CITIZENS;
+SELECT * FROM JOB_TYPES;
+SELECT * FROM DOCUMENTS;
+SELECT * FROM JOBS;
+
+
+-- Active console for test any query
+SELECT j.*, jt.priority, jt.name as type, jt.is_active
+FROM JOBS j
+JOIN JOB_TYPES jt
+ON jt.id = j.job_type_id
+WHERE status = 'pending'
+ORDER BY j.id , jt.priority;
+
+
+-- DOCUMENT TYPES:
+-- PAN
+-- 1. PAN Number
+-- 2. Full Name
+-- 3. Father's Name
+-- 4. Date of Birth
+
+-- AADHAAR
+-- 1. Aadhaar Number
+-- 2. Full Name
+-- 3. Date of Birth (DOB)
+-- 4. Gender
+-- 5. Residential Address
+
+-- PASSPORT
+-- 1. Passport Type: Usually P (Personal / Ordinary), D (Diplomatic), or S (Official).
+-- 2. Country Code: IND for India.
+-- 3. Passport Number
+-- 4. Surname
+-- 5. Given Name(s)
+-- 6. Nationality: INDIAN.
+-- 7. Sex / Gender: M, F, or X.
+-- 8. Date of Birth (DOB)
+-- 9. Place of Birth: City/Town and State (or Country, if born abroad).
+-- 10. Place of Issue: The Regional Passport Office (RPO) city (e.g., Ahmedabad, Mumbai).
+-- 11. Date of Issue & Date of Expiry: Printed in DD/MM/YYYY format (standard validity is 10 years for adults, 5 years for minors).
