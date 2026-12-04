@@ -1,7 +1,7 @@
 const db = require('../config/db');
 const jobsService = require('./services/jobs.service');
 const jobsRepository = require('../worker/repositories/jobs.repository');
-const {BATCH_SIZE, POLL_INTERVAL} = require("./constants/jobs.constants");
+const {BATCH_SIZE, POLL_INTERVAL, VISIBILITY_TIMEOUT} = require("./constants/jobs.constants");
 
 async function health(){
     const result = await db.query(
@@ -33,4 +33,15 @@ async function startWorker(){
     }
 }
 
+async function retryStuckJobs(){
+
+    try{
+        await jobsService.retryStuckJobs();
+    }
+    catch (e){
+        console.error("Worker Error:", e.message);
+    }
+}
+
 setInterval(startWorker, POLL_INTERVAL);
+setInterval(retryStuckJobs, VISIBILITY_TIMEOUT);

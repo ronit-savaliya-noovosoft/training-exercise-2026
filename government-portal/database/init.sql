@@ -60,6 +60,8 @@ VALUES
     ('aadhaar_address_change', 2, 'Update the residential address on the Aadhaar record.'),
     ('pan_details_change', 3, 'Update personal details on the PAN record.');
 
+
+-- Aadhaar Details
 INSERT INTO DOCUMENTS
 (citizen_id, document_type, document_number, document_data, issued_date, expiry_date)
 VALUES
@@ -86,6 +88,73 @@ VALUES
     "dob": "19/08/2004",
     "address": "Harighawa road, Rajkot"
 }'::jsonb, NOW()::DATE, NULL);
+
+
+-- PAN Details
+INSERT INTO DOCUMENTS
+(citizen_id, document_type, document_number, document_data, issued_date, expiry_date)
+VALUES
+(1, 'pan', 'ASDFG2345I', '{
+    "fullName": "Harsh Vagadiya",
+    "dob": "11/03/2004",
+    "parentName": "XYZbhai Vagadiya"
+}'::jsonb, NOW()::DATE, NULL),
+
+(2, 'pan', 'RZNKO4567P', '{
+  "fullName": "Yash Gamdha",
+  "dob": "11/03/2004",
+  "parentName": "PQRbhai Gamdha"
+}'::jsonb, NOW()::DATE, NULL),
+
+(3, 'pan', 'OKMLI6893J', '{
+  "fullName": "Rixit Dobariya",
+  "dob": "11/03/2004",
+  "parentName": "ABCbhai Dobariya"
+}'::jsonb, NOW()::DATE, NULL),
+
+(4, 'pan', 'MKLVH5178L', '{
+  "fullName": "Smit Udani",
+  "dob": "11/03/2004",
+  "parentName": "ASDFbhai Udani"
+}'::jsonb, NOW()::DATE, NULL);
+
+
+-- Tax Details
+INSERT INTO DOCUMENTS
+(citizen_id, document_type, document_number, document_data, issued_date, expiry_date)
+VALUES
+    (1, 'tax', '432105678009874567', '{
+      "fullName": "Harsh Vagadiya",
+      "dob": "01/01/2004",
+      "financial-year": "2023-24",
+      "percentage": "7%",
+      "status": "pending"
+    }'::jsonb, NOW()::DATE, NULL),
+
+    (2, 'tax', '598335678909874567', '{
+      "fullName": "Yash Gamdha",
+      "dob": "06/07/2004",
+      "financial-year": "2023-24",
+      "percentage": "7%",
+      "status": "paid"
+    }'::jsonb, NOW()::DATE, NULL),
+
+    (3, 'tax', '908705678109874567', '{
+      "fullName": "Rixit Dobariya",
+      "dob": "11/03/2004",
+      "financial-year": "2023-24",
+      "percentage": "7%",
+      "status": "paid"
+    }'::jsonb, NOW()::DATE, NULL),
+
+    (4, 'tax', '683435678109874567', '{
+      "fullName": "Smit Udani",
+      "dob": "19/08/2004",
+      "financial-year": "2023-24",
+      "percentage": "7%",
+      "status": "pending"
+    }'::jsonb, NOW()::DATE, NULL);
+
 
 
 INSERT INTO JOBS
@@ -115,6 +184,14 @@ SELECT * FROM DOCUMENTS;
 SELECT * FROM JOBS;
 
 
+-- Alter tables
+ALTER TABLE JOBS
+ADD locked_at TIMESTAMP DEFAULT NULL;
+
+ALTER TABLE JOBS
+ADD expires_at TIMESTAMP DEFAULT NULL;
+
+
 -- Active console for test any query
 SELECT j.*, jt.priority, jt.name as type, jt.is_active
 FROM JOBS j
@@ -123,6 +200,12 @@ ON jt.id = j.job_type_id
 WHERE status = 'pending'
 ORDER BY j.id , jt.priority;
 
+UPDATE JOBS
+SET status = 'pending', locked_at = NULL, expires_at = NULL
+WHERE status = 'in_process' AND expires_at < CURRENT_TIMESTAMP;
+
+SELECT NOW(), expires_at
+FROM JOBS;
 
 -- DOCUMENT TYPES:
 -- PAN

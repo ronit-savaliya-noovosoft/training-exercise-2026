@@ -13,6 +13,7 @@ const JOB_STATUS = Object.freeze({
 });
 
 const POLL_INTERVAL = 5000;
+const VISIBILITY_TIMEOUT = 60000;
 const BATCH_SIZE = 10;
 
-module.exports = { JOB_STATUS, JOB_TYPE, POLL_INTERVAL, BATCH_SIZE };
+module.exports = { JOB_STATUS, JOB_TYPE, POLL_INTERVAL, BATCH_SIZE, VISIBILITY_TIMEOUT };

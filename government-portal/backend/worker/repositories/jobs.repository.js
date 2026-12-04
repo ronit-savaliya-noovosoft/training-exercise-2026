@@ -50,10 +50,15 @@ async function markJobFailed(id, message){
     return result.rows[0];
 }
 
+async function retryStuckJobs(){
+    return await db.query(queries.RETRY_STUCK_JOBS);
+}
+
 
 module.exports = {
     createJob,
     getPendingJobs,
     markJobCompleted,
     markJobFailed,
+    retryStuckJobs
 }

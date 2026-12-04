@@ -20,8 +20,10 @@ const MARK_JOB_IN_PROCESS = `
     UPDATE jobs AS j
     SET status = 'in_process',
         attempts = j.attempts + 1,
-        updated_at = NOW()
-        FROM job_types AS jt
+        updated_at = NOW(),
+        locked_at = NOW(),
+        expires_at = NOW() + INTERVAL '5 minutes'
+    FROM job_types AS jt
     WHERE jt.id = j.job_type_id
       AND j.id = $1
       AND j.status = 'pending'
@@ -54,6 +56,12 @@ const COUNT_JOBS = `
     FROM JOBS
 `;
 
+const RETRY_STUCK_JOBS = `
+    UPDATE JOBS 
+    SET status = 'pending', locked_at = NULL, expires_at = NULL 
+    WHERE status = 'in_process' AND expires_at < NOW();
+`;
+
 
 module.exports = {
     INSERT_JOB,
@@ -62,4 +70,5 @@ module.exports = {
     MARK_JOB_FAILED,
     MARK_JOB_IN_PROCESS,
     COUNT_JOBS,
+    RETRY_STUCK_JOBS
 }
