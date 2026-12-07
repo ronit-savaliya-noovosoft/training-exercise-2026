@@ -16,6 +16,8 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     working_dir: /app
+    deploy:
+      replicas: 5
     volumes:
       - ./backend:/app
       - /app/node_modules

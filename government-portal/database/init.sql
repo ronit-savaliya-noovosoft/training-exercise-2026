@@ -56,7 +56,8 @@ VALUES
 INSERT INTO JOB_TYPES
 (name, priority, description)
 VALUES
-    ('aadhaar_name_change', 1, 'Update the cardholder''s full name on the Aadhaar record.'),
+    ('tax_filing', 1, 'Mark tax status paid after complete process of transaction'),
+    ('aadhaar_name_change', 4, 'Update the cardholder''s full name on the Aadhaar record.'),
     ('aadhaar_address_change', 2, 'Update the residential address on the Aadhaar record.'),
     ('pan_details_change', 3, 'Update personal details on the PAN record.');
 
@@ -160,6 +161,16 @@ VALUES
 INSERT INTO JOBS
 (citizen_id, document_id, job_type_id, job_data)
 VALUES
+(2, 6, 3, '{
+  "fullName": "Yash Gamdha",
+  "dob": "06/07/2004",
+  "parentName": "GHJKbhai Gamdha"
+}'::jsonb),
+
+(4, 12, 4, '{
+    "status": "paid"
+}'::jsonb),
+
 (1, 1, 2, '{
     "address": "Indira circle, Rajkot"
 }'::jsonb),

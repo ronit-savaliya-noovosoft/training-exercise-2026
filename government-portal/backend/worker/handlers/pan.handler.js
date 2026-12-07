@@ -1,7 +1,7 @@
 const panService = require('../services/pan.service');
 
 async function updatePanDetails(job){
-    const documentId = job.documentId;
+    const documentId = job.document_id;
     const documentData = job.job_data;
 
     if (!documentId) {

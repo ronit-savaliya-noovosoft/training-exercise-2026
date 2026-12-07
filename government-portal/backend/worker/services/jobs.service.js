@@ -2,12 +2,14 @@ const { JOB_TYPE } = require("../constants/jobs.constants");
 const jobsRepository = require("../repositories/jobs.repository");
 const aadhaarHandler = require("../handlers/aadhaar.handler");
 const panHandler = require("../handlers/pan.handler");
+const taxHandler = require("../handlers/tax.handler");
 
-const JOB_HANDLERS = {
+const JOB_HANDLERS = Object.freeze({
     [JOB_TYPE.AADHAAR_NAME_CHANGE]: (job) => aadhaarHandler.updateAadhaarName(job),
     [JOB_TYPE.AADHAAR_ADDRESS_CHANGE]: (job) => aadhaarHandler.updateAadhaarAddress(job),
-    [JOB_TYPE.PAN_DETAILS_CHANGE]: (job) => panHandler.updatePanDetails(job)
-};
+    [JOB_TYPE.PAN_DETAILS_CHANGE]: (job) => panHandler.updatePanDetails(job),
+    [JOB_TYPE.TAX_FILING]: (job) => taxHandler.markTaxStatusPaid(job)
+});
 
 async function processJob(job){
     try{
