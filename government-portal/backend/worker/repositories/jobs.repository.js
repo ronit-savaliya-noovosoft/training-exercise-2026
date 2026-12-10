@@ -1,5 +1,6 @@
 const db = require("../../config/db");
 const queries = require('../queries/jobs.queries');
+const os = require('os');
 
 async function createJob(client, type, data = {}){
     const result = await client.query(queries.INSERT_JOB, [type, data]);
@@ -9,6 +10,7 @@ async function createJob(client, type, data = {}){
 
 async function getPendingJobs(limit=10){
     const client = await db.connect();
+    const hostname = os.hostname();
 
     try{
         await client.query("BEGIN");
@@ -18,7 +20,7 @@ async function getPendingJobs(limit=10){
         const jobs = [];
 
         for(const job of result.rows){
-            const claimedJob = await client.query(queries.MARK_JOB_IN_PROCESS, [job.id]);
+            const claimedJob = await client.query(queries.MARK_JOB_IN_PROCESS, [job.id, hostname]);
 
             if(claimedJob.rows.length > 0){
                 jobs.push(claimedJob.rows[0]);

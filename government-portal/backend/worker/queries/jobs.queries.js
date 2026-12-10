@@ -9,11 +9,9 @@ const FETCH_PENDING_JOBS = `
     FROM JOBS j
     JOIN JOB_TYPES jt
     ON jt.id = j.job_type_id
-    WHERE status = 'pending'
-    AND jt.is_active = true
-    ORDER BY jt.priority, j.id
-    LIMIT $1
-    FOR UPDATE SKIP LOCKED
+    WHERE j.status = 'pending' AND jt.is_active = true
+    ORDER BY jt.priority - (EXTRACT(EPOCH FROM (NOW() - j.created_at))/60), j.id
+    LIMIT $1;
 `;
 
 const MARK_JOB_IN_PROCESS = `
@@ -22,6 +20,7 @@ const MARK_JOB_IN_PROCESS = `
         attempts = j.attempts + 1,
         updated_at = NOW(),
         locked_at = NOW(),
+        locked_by = $2,
         expires_at = NOW() + INTERVAL '5 minutes'
     FROM job_types AS jt
     WHERE jt.id = j.job_type_id

@@ -161,10 +161,14 @@ VALUES
 INSERT INTO JOBS
 (citizen_id, document_id, job_type_id, job_data)
 VALUES
+(3, 3, 1, '{
+      "fullName": "Rixitbhai Dobariya"
+}'::jsonb),
+
 (2, 6, 3, '{
   "fullName": "Yash Gamdha",
   "dob": "06/07/2004",
-  "parentName": "GHJKbhai Gamdha"
+  "parentName": "PQRbhai Gamdha"
 }'::jsonb),
 
 (4, 12, 4, '{
@@ -202,6 +206,9 @@ ADD locked_at TIMESTAMP DEFAULT NULL;
 ALTER TABLE JOBS
 ADD expires_at TIMESTAMP DEFAULT NULL;
 
+ALTER TABLE JOBS
+ADD locked_by VARCHAR(100) NULL;
+
 
 -- Active console for test any query
 SELECT j.*, jt.priority, jt.name as type, jt.is_active
@@ -217,6 +224,32 @@ WHERE status = 'in_process' AND expires_at < CURRENT_TIMESTAMP;
 
 SELECT NOW(), expires_at
 FROM JOBS;
+
+(SELECT j.*, jt.priority
+FROM JOBS j
+         JOIN JOB_TYPES jt
+              ON jt.id = j.job_type_id
+WHERE jt.is_active = true
+ORDER BY jt.priority, j.id
+LIMIT FLOOR((4)*0.8))
+UNION
+(SELECT j.*, jt.priority
+FROM JOBS j
+         JOIN JOB_TYPES jt
+              ON jt.id = j.job_type_id
+WHERE jt.is_active = true
+ORDER BY j.id
+LIMIT CEIL((4)*0.2));
+
+
+SELECT (EXTRACT(EPOCH FROM (NOW() - created_at))/60)
+FROM JOBS;
+
+SELECT jt.name, jt.priority, jt.priority - (EXTRACT(EPOCH FROM (NOW() - j.created_at))/60) AS new_prior, (EXTRACT(EPOCH FROM (NOW() - j.created_at))/60) AS wait
+FROM JOBS j
+JOIN JOB_TYPES jt
+ON j.job_type_id = jt.id
+ORDER BY new_prior;
 
 -- DOCUMENT TYPES:
 -- PAN
