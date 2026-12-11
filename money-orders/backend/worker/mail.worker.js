@@ -7,11 +7,10 @@ async function startEmailWorker() {
     await boss.start();
     await boss.createQueue("email-queue");
 
-    await boss.work("email-queue", { teamSize: 1, teamConcurrency: 1 }, async ([job]) => {
-        console.log(job);
+    await boss.work("email-queue", { teamSize: 10, teamConcurrency: 5 }, async ([job]) => {
         const { type, amount, account } = job.data;
         await transactionHandler.mailForTransaction(type, amount, account);
-        await sleep(500);
+        // await sleep(500);
     });
 }
 

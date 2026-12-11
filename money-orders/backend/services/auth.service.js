@@ -61,6 +61,10 @@ async function signup(name, email, password){
     try{
         await client.query("BEGIN");
 
+        if(password.length<8){
+            throw new Error("Password must be at least 8 characters long");
+        }
+
         const passwordHash = await bcrypt.hash(password, 10);
         const result = await authRepository.createCustomer(client, name, email, passwordHash);
         const customerId = result.rows[0].id;
