@@ -2,6 +2,8 @@
     --primary-font-family : "Franklin Gothic Medium", "serif" !important;
     --primary-bg-color : #EEF2F6;
     /*--primary-bg-color : #F1F5F9*/
+    --primary-text-color : #000000 !important;
+    color-scheme: light only;
 }
 
 /*Login Page*/
@@ -15,6 +17,7 @@
 body{
     font-family: var(--primary-font-family), serif;
     background-color: var(--primary-bg-color);
+    color: var(--primary-text-color);
 }
 
 .login-form{
