@@ -1,0 +1,7 @@
+services:
+  graphql-api:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=development
