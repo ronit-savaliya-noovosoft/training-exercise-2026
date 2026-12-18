@@ -129,6 +129,14 @@ async function getAllAccounts(query){
 
 async function createRequestForAccountCreation(user){
     try{
+        const pending_requests = await accountRepository.countPendingAccountRequests(user.id);
+
+        console.log(pending_requests);
+
+        if(pending_requests.count>=1){
+            throw new Error("Already have a pending request");
+        }
+
         const request = await accountRepository.createRequestForAccountCreation({
             userId: user.id,
             name: user.name,

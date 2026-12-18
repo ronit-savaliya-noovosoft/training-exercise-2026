@@ -125,6 +125,14 @@ const GET_REQUEST_BY_USER_ID = `
     ORDER BY created_at DESC
 `;
 
+const COUNT_PENDING_ACCOUNT_REQUESTS = `
+    SELECT COUNT(*)
+    FROM REQUESTS
+    WHERE (data ->> 'userId')::int = $1
+    AND status = 'pending'
+`;
+
+
 module.exports = {
     CREATE_ACCOUNT,
     GET_CUSTOMER_ACCOUNTS,
@@ -140,5 +148,6 @@ module.exports = {
     GET_PENDING_ACCOUNT_REQUESTS,
     UPDATE_REQUEST_STATUS_APPROVED,
     UPDATE_REQUEST_STATUS_CANCELLED,
-    GET_REQUEST_BY_USER_ID
+    GET_REQUEST_BY_USER_ID,
+    COUNT_PENDING_ACCOUNT_REQUESTS
 };

@@ -107,6 +107,13 @@ async function getRequestsByUserId(userId){
     return result.rows;
 }
 
+async function countPendingAccountRequests(userId){
+    const result = await db.query(queries.COUNT_PENDING_ACCOUNT_REQUESTS,
+        [userId]
+    );
+
+    return result.rows[0];
+}
 
 module.exports = {
     getCustomerAccounts,
@@ -123,5 +130,6 @@ module.exports = {
     getPendingAccountRequests,
     markApproved,
     markCancelled,
-    getRequestsByUserId
+    getRequestsByUserId,
+    countPendingAccountRequests
 };
