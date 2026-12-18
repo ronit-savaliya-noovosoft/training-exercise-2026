@@ -154,6 +154,14 @@ export async function fetchTransactionHistory(page = 1) {
 
         currentPage = result.pagination.page;
         totalPage = result.pagination.totalPages;
+        const options = {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        }
+
 
         if (result.status !== 'success') {
             throw new Error(result.message || "Failed to fetch Transactions");
@@ -162,7 +170,7 @@ export async function fetchTransactionHistory(page = 1) {
         if (result.transactions.length === 0) {
             transactions.innerHTML = `
                 <tr>
-                    <td colspan="5" class="text-center text-muted py-4">
+                    <td colspan="6" class="text-center text-muted py-4">
                         No transactions found.
                     </td>
                 </tr>
@@ -186,6 +194,8 @@ export async function fetchTransactionHistory(page = 1) {
                                style="cursor: pointer;">${item.receiver || "-"}</span>
                         </td>
                         <td class="">${item.amount}</td>
+                        <td>${new Date(item.created_at).toLocaleString('en-US', options)}
+                        </td>
                         <td><span class="badge center rounded-pill ${item.status === 'completed' ? 'bg-success' : (item.status === 'failed' ? 'bg-danger' : 'bg-warning')}">${item.status}</span></td>
                     </tr>
                 `).join('');
